@@ -1,0 +1,8 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="fw_dt - app" type="com.jetbrains.cidr.embedded.customgdbserver.type" factoryName="com.jetbrains.cidr.embedded.customgdbserver.factory" PROGRAM_PARAMS="-f ./deepthought-example/openocd/atmel_samv71_atmelice.cfg" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" EMULATE_TERMINAL="false" WORKING_DIR="file://$PROJECT_DIR$/.." PASS_PARENT_ENVS_2="true" PROJECT_NAME="fw_dt" TARGET_NAME="fw_dt" CONFIG_NAME="fw_dt" version="1" RUN_PATH="$PROJECT_DIR$/build/fw_dt-app.elf">
+    <custom-gdb-server version="1" gdb-connect="tcp:127.0.0.1:3333" executable="/usr/local/bin/openocd" warmup-ms="0" download-type="UPDATED_ONLY" reset-cmd="monitor reset" reset-type="AFTER_DOWNLOAD">
+      <debugger kind="GDB" isBundled="true" />
+    </custom-gdb-server>
+    <method v="2" />
+  </configuration>
+</component>

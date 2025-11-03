@@ -1,13 +1,159 @@
 # DeepThought OBC Example Software Project
 This repository consist of an example software project to get you started with development for this computer module. This module is based on Microchip SAMV71Q microcontroller.
+To learn more about the module itself visit out website at [www.spacemanic.com](www.spacemanic.com)
 
-To learn more about the module itself visit out website at [spacemanic.com](https://www.spacemanic.com/deep-thought-onboard-computer/)
 
-## Dependencies and development environment
-- git ([git website](https://git-scm.com/))
-- commitizen ([cz website](https://commitizen-tools.github.io/commitizen/))
-
-## Development support
+## Development support disclaimer
 This project is provided as-is without any specific support or guarantees and is not recommended for any specific use.
+For extensive support or specific software development contact Spacemanic directly at [sales@spacemanic.com](sales@spacemanic.com).
 
-For extensive support or specific software development contact Spacemanic directly at [sales@spacemanic.com](mailto:sales@spacemanic.com).
+## Dependencies
+
+### Development
+ - git ([git website](https://git-scm.com/))
+ - commitizen ([cz website](https://commitizen-tools.github.io/commitizen/)) (semi-optional, used for version management)
+
+This readme assumes the development environment is Linux.
+
+### Libraries
+ - [libcsp](https://gitlab.com/spacemanic-public/vzlu-lib-csp) - fork of libcsp ([upstream original](https://github.com/libcsp/libcsp)) for Cubesat Space Protocol communication
+ - [littlefs](https://github.com/littlefs-project/littlefs.git) - file system for embedded Flash and FRAM memories
+ - [argtable3](https://github.com/argtable/argtable3) - argument parsing in CLI
+
+### Build
+ - GNU ARM toolchain v10.3
+ - cmake >= 3.10
+ - git submodules within the repository (installable by git `submodule update --init --recursive`)
+
+### Uploading firmware
+ - python >= 3.10 (if you want to use python for programming)
+ - OpenOCD >= 0.10
+ - ST-LINK/V2 (or any other compatible programmer supported by OpenOCD) or EDBG included in the kit
+
+## Installation of ARM toolchain
+
+Use [GNU Arm Embedded Toolchain: 10.3-2021.10 October 21, 2021](https://developer.arm.com/-/media/Files/downloads/gnu-rm/10.3-2021.10/gcc-arm-none-eabi-10.3-2021.10-x86_64-linux.tar.bz2). Download it and unpack it to your workspace or system directory such as `/opt/`).
+
+The unpacked toolchain has to be accessible in path. You can edit your environment file (e.g. `.bashrc`) or export the variable prior to each usage. The configuration is the same in both cases (assume that the toolchain is in `/opt/`):
+
+```
+export PATH="/opt/gcc-arm-none-eabi-10.3-2021.10/bin:${PATH}"
+```
+
+Note: The build is was tested with 'Arm GNU Toolchain 6.3.1 - Linux 64-bit' from Microchip.
+
+## Build
+
+There are two build variants.
+ - Standalone application which runs directly from power on
+ - Binary starting at specific offset to be used with a bootloader.
+
+Build and Clean scripts (and other helpers) need to be run from the `scripts/unix/` direcectory.
+```bash
+cd scripts/unix/
+```
+
+**Standalone build:**
+
+```bash
+./build_standalone.sh
+```
+
+**Build image for bootloader:**
+```bash
+./build.sh
+```
+
+**Clean delete binaries and build files:**
+```bash
+./clean.sh
+```
+
+## Firmware upload
+
+Flashing the firmware is supported virutally by any OpenOCD compatible JTAG/SWD probe. The flashing is done using a Python script located in the `scripts` directory (due to OS cross compatibilty).
+
+Execute the following command to get the usage help:
+
+```bash
+./program.py -h
+```
+
+**Flashing examples:**
+
+Flash the firmware to DeepThought OBC using an "atmelice compatible device":
+```bash
+./program.py --fw app_standalone
+```
+Flash the firmware to DeepThought OBC using an stlink:
+```bash
+./program.py --fw app_standalone --prog stlink
+```
+
+Programming of Deep Thought is tested with Atmel-ICE and ST-LINK/V2.
+
+### OpenOCD Notes - different programming devices
+
+cmsis-dap is required for kit programming when openOCD is installing manually, e.g. newer version.
+
+Follow [setup](https://github.com/openocd-org/openocd) instructions with `CMSIS-DAP Compliant Debugger` enabled.
+
+```bash
+./configure --enable-cmsis-dap
+```
+
+`hidapi` might be required:
+
+```bash
+sudo apt-get install libhidapi-dev
+```
+
+For stlink on linux systems install:
+```bash
+sudo apt-get install stlink-tools
+```
+
+Note:
+
+On Ubuntu for atmelice programmer, we have observed unexpected behaviour. Openocd commands (flashing) couldn't find CMSIS-DAP compatible device.
+
+It required to run with root privileges. There are already rules for doing this in udev file, but we needed to replace existing line in file:
+
+`/etc/udev/rules.d/99-jlink.rules` to
+
+`ATTR{idProduct}=="0204", ATTR{idVendor}=="0d28", ENV{ID_MM_DEVICE_IGNORE}="1", MODE:="0666"`
+
+(adding the MODE:="0666")
+
+## Code generation
+Code is generated by MPLABX - plugin harmony MCC.
+MPLABX project is located in `mplabx_project` folder, generated source files are under `mplabx_project/src`.
+Latest reliably tested MPLABX version is **6.20**.
+
+Development process is following:
+ - Open MPLABX project from `(project root dir)/mplabx_project/DeepThought.X`.
+ - You may need to load the projects content manifest using the Content Manager.
+ - Modify HW configuration using MPLABX.
+ - Press the "**Generate**" button next to "**Project resources**" label in the left side of MPLAB UI.
+ - `cd` into the `mplabx_project` directory and execute the `./transfer_code.sh` script. This will copy files from the generated code into `lib/harmony/` directory according to rules in the `transfer_recipe.cfg` file. These are mostly appends and various fixes.
+ - Inspect code changes (e.g. using `git diff`), to not accidentally make unwanted changes as a result of MPLAB updates which may introduce unwanted bahaviour.
+ - To ensure that everything is built correctly, execute a `clean` operation. Then build project from scratch using the `build_standalone.sh` or `build.sh` scripts.
+ - Upload the newly built firmaware binary to the target using `program.py` tool. (See section **Firmware Upload** earlier in this readme)
+
+## Debugging
+Debugging using CLion IDE.
+ - Create `Embedded GDB server` configuration
+ - Choose fw_dt.elf as target and executable binary
+ - Debugger choose `Bundled GDB` (multiarch)
+ - Download executable `if updated`
+ - Taget remote args: `tcp:127.0.0.1:3333`
+ - GDB server: `/usr/local/bin/openocd`
+ - GDB server args: `-f ./deepthought-example/openocd/atmel_samv71_stlink2-1.cfg`
+
+### Serial console
+The recommended serial terminal is [tio](https://github.com/tio/tio).
+
+Any serial terminal should work with DeepThought's Debug UART CLI interface with `115200 8N1` configuration. The CLI is a plain text interface, try issuing `help` command to see all supported actions built into the firmware.
+
+## Docker CI
+The repository also contains a `Dockerfile` and `gitlab-ci.yml.example` prepared for GitLab CI jobs. Customize by your needs.

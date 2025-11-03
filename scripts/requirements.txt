@@ -1,0 +1,4 @@
+termcolor # program.py
+# download_file.py
+pyserial
+cbor2

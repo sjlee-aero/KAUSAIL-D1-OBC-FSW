@@ -1,0 +1,88 @@
+/* Spacemanic custom override file of original plib_mcan0.c
+ *
+ * Created: 2024 - Zbysek Zapadlik */
+
+#include "device.h"
+#include "plib_mcan0.h"
+
+void MCAN0_Initialize(void) // overriden by spacemanic generator, gets called at init
+{
+   //don't do anything at this point, we will call MCAN0_Initialize2 in init task with our specific settings
+}
+
+
+bool MCAN0_Initialize2(uint32_t bitrate_kbps) // overriden by spacemanic generator - gets called with stored settings after init
+{
+    bool result = false;
+    typedef struct {
+        uint32_t bitrate;
+        uint8_t reg_val[4];
+    }item_t;
+
+    static const item_t array[] = {
+            {50u,{0u,157u,0u,0u}},
+            {125u, {0u,61u,0u,0u}},
+            {250u, {0u,29u,0u,0u}},
+            {500u, {0u, 13u,0u,0u}},
+            {1000u, {0u, 5u,0u,0u}},
+    };
+
+    const uint8_t *reg_val = NULL;
+    for (int i = 0; i< sizeof(array)/sizeof(item_t);i++){
+        if(array[i].bitrate == bitrate_kbps){
+            reg_val = array[i].reg_val;
+            break;
+        }
+    }
+    if (reg_val != NULL) {
+
+        /* Start MCAN initialization */
+        MCAN0_REGS->MCAN_CCCR = MCAN_CCCR_INIT_Msk;
+        while ((MCAN0_REGS->MCAN_CCCR & MCAN_CCCR_INIT_Msk) != MCAN_CCCR_INIT_Msk) {
+            /* Wait for initialization complete */
+        }
+
+        /* Set CCE to unlock the configuration registers */
+        MCAN0_REGS->MCAN_CCCR |= MCAN_CCCR_CCE_Msk;
+        MCAN0_REGS->MCAN_CCCR |= MCAN_CCCR_DAR_NO_AUTO_RETX;
+
+        /* Set Nominal Bit timing and Prescaler Register */
+        MCAN0_REGS->MCAN_NBTP =
+                MCAN_NBTP_NTSEG2(reg_val[0]) | MCAN_NBTP_NTSEG1(reg_val[1]) |
+                MCAN_NBTP_NBRP(reg_val[2]) | MCAN_NBTP_NSJW(reg_val[3]);
+
+
+        /* Global Filter Configuration Register */
+        MCAN0_REGS->MCAN_GFC = MCAN_GFC_ANFS(2) | MCAN_GFC_ANFE(2);
+
+        /* Extended ID AND Mask Register */
+        MCAN0_REGS->MCAN_XIDAM = MCAN_XIDAM_Msk;
+
+        /* Set the operation mode */
+
+        MCAN0_REGS->MCAN_CCCR &= ~MCAN_CCCR_INIT_Msk;
+        while ((MCAN0_REGS->MCAN_CCCR & MCAN_CCCR_INIT_Msk) == MCAN_CCCR_INIT_Msk) {
+            /* Wait for initialization complete */
+        }
+
+        /* Select interrupt line */
+        MCAN0_REGS->MCAN_ILS = 0x0U;
+
+        /* Enable interrupt line */
+        MCAN0_REGS->MCAN_ILE = MCAN_ILE_EINT0_Msk;
+
+        /* Enable MCAN interrupts */
+        MCAN0_REGS->MCAN_IE = MCAN_IE_BOE_Msk | MCAN_IE_ARAE_Msk | MCAN_IE_PEDE_Msk | MCAN_IE_PEAE_Msk | MCAN_IE_WDIE_Msk
+                              | MCAN_IE_EWE_Msk | MCAN_IE_EPE_Msk | MCAN_IE_ELOE_Msk
+                              | MCAN_IE_TFEE_Msk
+                              | MCAN_IE_TEFNE_Msk | MCAN_IE_TEFLE_Msk | MCAN_IE_TEFFE_Msk | MCAN_IE_TCFE_Msk | MCAN_IE_HPME_Msk
+                              | MCAN_IE_RF0NE_Msk | MCAN_IE_RF0LE_Msk | MCAN_IE_RF0FE_Msk
+                              | MCAN_IE_RF1NE_Msk | MCAN_IE_RF1LE_Msk | MCAN_IE_RF1FE_Msk
+
+                              | MCAN_IE_MRAFE_Msk;
+
+        MCAN0_ZeroInitialize(&mcan0Obj.msgRAMConfig, sizeof(MCAN_MSG_RAM_CONFIG));
+        result = true;
+    }
+    return result;
+}

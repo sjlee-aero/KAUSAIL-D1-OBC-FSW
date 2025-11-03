@@ -1,0 +1,23 @@
+# Build directory
+/build/
+/build_standalone/
+
+# CLion workspace files
+.idea/
+cmake-build*/
+
+# vim
+*.swp
+
+# VS code
+.vscode/
+/mplabx_project/DeepThought.X/build/
+/mplabx_project/DeepThought.X/.generated_files/
+
+# python virtual environment
+/scripts/venv
+*.pyc
+
+# transfered files
+/scripts/file_transfer/cache_files/
+/scripts/file_transfer/downloaded_files/
