@@ -1,3 +1,9 @@
+## v1.0.2 (2025-11-12)
+
+### Fix
+
+- proper littlefs version
+
 ## v1.0.1 (2025-11-12)
 
 ### Fix
