@@ -1,6 +1,6 @@
 [submodule "lib/libcsp"]
 	path = lib/libcsp
-	url = https://code.spacemanic.com/sw-modules/vzlu-libcsp.git
+	url = https://gitlab.com/spacemanic-public/vzlu-lib-csp.git
 [submodule "lib/littlefs"]
 	path = lib/littlefs
 	url = https://github.com/littlefs-project/littlefs.git
