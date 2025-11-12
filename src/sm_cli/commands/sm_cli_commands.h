@@ -27,6 +27,8 @@ namespace sm_cli {
     void
     sm_cli_ident_execute(bool only_print_help, bool verbose_help, int argc, char **argv, void (*sm_cli_tx_cb)(const char *format, ...));
 
+    void sm_cli_rt_execute(bool only_print_help, bool verbose_help, int argc, char **argv, void (*sm_cli_tx_cb)(const char *format, ...));
+
     void
     sm_cli_diag_execute(bool only_print_help, bool verbose_help, int argc, char **argv, void (*sm_cli_tx_cb)(const char *format, ...));
 

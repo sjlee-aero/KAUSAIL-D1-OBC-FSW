@@ -57,7 +57,8 @@ namespace sm_cli {
             {&sm_cli_dt_execute,            "dt"},
             {&sm_cli_fw_execute,            "fw"},
             {&sm_cli_tasks_execute,         "tasks"},
-            {&sm_cli_sens_execute, "sens"},
+            {&sm_cli_sens_execute,          "sens"},
+            {&sm_cli_rt_execute,            "rt"},
     };
 
     void task_sm_cli(void *param) {
