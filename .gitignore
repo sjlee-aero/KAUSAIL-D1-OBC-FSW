@@ -20,4 +20,5 @@ cmake-build*/
 
 # transfered files
 /scripts/file_transfer/cache_files/
-/scripts/file_transfer/downloaded_files/
+/scripts/file_transfer/downloaded_files/build_standalone/
+scripts/venv/
